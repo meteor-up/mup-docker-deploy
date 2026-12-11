@@ -23,6 +23,6 @@
   "dependencies": {
     "contains-path": "^1.0.0",
     "joi": "^17.13.9",
-    "tar": "^7.5.22"
+    "tar": "^8.0.2"
   }
 }
