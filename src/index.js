@@ -21,6 +21,17 @@ exports.validate = {
   },
 };
 
+exports.prepareConfig = function prepareConfig(config) {
+  if (!config.app || !appTypes.includes(config.app.type)) {
+    return config;
+  }
+
+  // eslint-disable-next-line no-param-reassign
+  config.app.env = config.app.env || {};
+
+  return config;
+};
+
 function runIfEnabled(...commandList) {
   return function run(api) {
     if (api.getConfig().app && appTypes.includes(api.getConfig().app.type)) {
