@@ -4,7 +4,7 @@ Deploy using a custom `Dockerfile`.
 
 This plugin is under development and is missing some features.
 
-Requires Node 18 or newer.
+Requires Node 22 or newer.
 
 ## Getting started - Local Docker Image
 

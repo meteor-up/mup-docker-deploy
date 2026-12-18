@@ -1,7 +1,7 @@
 const containsPath = require('contains-path');
 const fs = require('fs');
 const path = require('path');
-const tar = require('tar');
+const { create } = require('tar');
 
 function cleanTmp(tmpPath) {
   try {
@@ -15,19 +15,24 @@ function cleanTmp(tmpPath) {
   });
 }
 
-module.exports = function createBundle(appPath, tmpPath, api) {
+module.exports = async function createBundle(appPath, tmpPath, api) {
   console.log('tmp', tmpPath);
   cleanTmp(tmpPath);
 
-  return new Promise((resolve, reject) => {
-    const bundlePath = api.resolvePath(tmpPath, 'bundle.tar.gz');
+  const bundlePath = api.resolvePath(tmpPath, 'bundle.tar.gz');
+  const appDir = path.resolve(api.getBasePath(), appPath);
 
-    console.log('starting archive');
+  if (!fs.existsSync(appDir)) {
+    throw new Error(`App path does not exist: ${appDir}`);
+  }
 
-    tar.c({
+  console.log('starting archive');
+
+  try {
+    await create({
       file: bundlePath,
-      onwarn(message, data) { console.log(message, data); },
-      cwd: path.resolve(api.getBasePath(), appPath),
+      onwarn(code, message, data) { console.log(code, message, data); },
+      cwd: appDir,
       portable: true,
       gzip: {
         level: 9,
@@ -42,14 +47,10 @@ module.exports = function createBundle(appPath, tmpPath, api) {
 
         return true;
       },
-    }, ['.'], (err) => {
-      if (err) {
-        console.log('err bundling');
-        console.log(err);
-        reject(err);
-      } else {
-        resolve();
-      }
-    });
-  });
+    }, ['.']);
+  } catch (err) {
+    console.log('err bundling');
+    console.log(err);
+    throw err;
+  }
 };
