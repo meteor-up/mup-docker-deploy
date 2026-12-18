@@ -10,6 +10,10 @@ BIND="<%= bind %>"
 PUBLISHED_PORT=<%= publishedPort %>
 EXPOSED_PORT=<%= exposedPort %>
 
+<% if (pullImage) { %>
+sudo docker pull $APP_IMAGE
+<% } %>
+
 sudo docker rm -f $APPNAME || true
 sudo docker network disconnect bridge -f $APPNAME || true
 

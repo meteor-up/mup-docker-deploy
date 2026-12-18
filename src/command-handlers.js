@@ -161,6 +161,7 @@ exports.reconfig = function reconfig(api, nodemiral) {
       publishedPort,
       exposedPort,
       image: appConfig.type === 'remote-image' ? appConfig.image : localImageName,
+      pullImage: appConfig.type === 'remote-image',
       volumes: appConfig.volumes,
       privateRegistry: privateDockerRegistry,
     },
