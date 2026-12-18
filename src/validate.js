@@ -7,7 +7,11 @@ const schema = joi.object().keys({
   type: joi.string().required(),
   servers: joi.object().required().pattern(
     /[\s\S]*/,
-    joi.object().keys(),
+    joi.object().keys({
+      env: joi.object().pattern(/[\s\S]*/, [joi.string(), joi.number(), joi.bool()]),
+      volumes: joi.object().pattern(/[\s\S]*/, joi.string()),
+      bind: joi.string().trim().ip({ cidr: 'forbidden' }),
+    }).unknown(),
   ),
   env: joi.object().pattern(/[\s\S]*/, [joi.string(), joi.number(), joi.bool()]),
   docker: joi.object().keys({

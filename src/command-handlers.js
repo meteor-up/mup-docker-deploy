@@ -116,10 +116,15 @@ exports.reconfig = function reconfig(api, nodemiral) {
   const startHostVars = {};
   Object.keys(appConfig.servers).forEach((key) => {
     const { host } = servers[key];
+    startHostVars[host] = {};
 
     // Set by the proxy plugin to the server's privateIp when load balancing
     if (appConfig.servers[key].bind) {
-      startHostVars[host] = { bind: appConfig.servers[key].bind };
+      startHostVars[host].bind = appConfig.servers[key].bind;
+    }
+
+    if (appConfig.servers[key].volumes) {
+      startHostVars[host].volumes = appConfig.servers[key].volumes;
     }
 
     if (appConfig.servers[key].env) {
