@@ -1,3 +1,10 @@
+## Next
+
+- Add `app.noPort` option
+- It's behavior when using the shared reverse proxy now matches how mup works for Meteor apps. When using the shared reverse proxy, the container will no longer be accessible directly outside of the server by default.
+  - if load balancing is enabled, it will be accessible outside of the server so other nginx instances can reach it
+  - when using load balancing with a private ip configured for the server, it will only be available over the private ip
+
 ## 0.6.0 - Nov 4, 2026
 
 - minimum node version is now Node 18

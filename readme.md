@@ -6,7 +6,7 @@ This plugin is under development and is missing some features.
 
 Requires Node 18 or newer.
 
-## Getting started
+## Getting started - Local Docker Image
 
 Before starting, you should have a `Dockerfile` in your app's directory.
 
@@ -41,6 +41,27 @@ In the `app` section:
 - path: Path to the app, relative to the config. `'./'` will do for a docker image.
 - type: Set to `docker-image` to let mup know that this plugin will manage the app
 
+## Getting started - Remote Docker Image
+
+This plugin can also deploy using a docker image from the docker registry.
+
+```js
+module.exports = {
+  // ... other config settings
+
+  app: {
+    type: "remote-image",
+    name: "grafana",
+
+    // Name and tag of the image to deploy
+    image: "grafana/grafana:13.4.0",
+
+    // You don't configure the "path" option when using a remote image
+    // All of the other settings are the same as with local images
+  },
+};
+```
+
 ## Ports
 
 The nginx reverse proxy will listen on ports 80 and 443 for you, and direct traffic to your docker image, which should use a different port.
@@ -62,6 +83,10 @@ EXPOSE 3000
 
 You may also need to adjust some settings in your docker files to make it listen on port 3000. You should remove anything that attempts to listen on port 443.
 
+If the container should not be accessible on any port, you can set `app.noPort` to `true`.
+The container is also automatically not accessible outside of the server when using the `proxy` without load balancing.
+When using load balancing, you can configure the server's private IP address so the container is only available on the private network.
+
 Thirdly, setup the server. Mup will install everything needed to run the app. Run:
 
 ```bash
@@ -75,8 +100,6 @@ mup deploy
 ```
 
 Mup will upload your app, build the docker image, and run it.
-
-> TODO: Describe how `type: 'remote-image` works. (This appears to be the incomplete part)
 
 ## Sample mup.js file for shared environment
 

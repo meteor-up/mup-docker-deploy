@@ -101,17 +101,27 @@ exports.reconfig = function reconfig(api, nodemiral) {
     app: appConfig,
     privateDockerRegistry,
     servers,
+    proxy,
   } = api.getConfig();
-  const { env } = appConfig;
+  const { env, docker = {} } = appConfig;
 
   const publishedPort = env.PORT || 80;
-  const exposedPort = (appConfig.docker && appConfig.docker.imagePort) || 3000;
+  const exposedPort = docker.imagePort || 3000;
+  const proxyWithoutLoadBalancing = !!proxy && !proxy.loadBalancing;
+  const publish = !appConfig.noPort && !proxyWithoutLoadBalancing;
 
   env.PORT = exposedPort;
 
   const hostVars = {};
+  const startHostVars = {};
   Object.keys(appConfig.servers).forEach((key) => {
     const { host } = servers[key];
+
+    // Set by the proxy plugin to the server's privateIp when load balancing
+    if (appConfig.servers[key].bind) {
+      startHostVars[host] = { bind: appConfig.servers[key].bind };
+    }
+
     if (appConfig.servers[key].env) {
       hostVars[host] = {
         env: {
@@ -140,13 +150,16 @@ exports.reconfig = function reconfig(api, nodemiral) {
     dest: `/opt/${appConfig.name}/config/start.sh`,
     vars: {
       appName: appConfig.name,
-      docker: appConfig.docker || {},
+      docker,
+      publish,
+      bind: docker.bind || '0.0.0.0',
       publishedPort,
       exposedPort,
       image: appConfig.type === 'remote-image' ? appConfig.image : localImageName,
       volumes: appConfig.volumes,
       privateRegistry: privateDockerRegistry,
     },
+    hostVars: startHostVars,
   });
 
   return api.runTaskList(list, sessions, {

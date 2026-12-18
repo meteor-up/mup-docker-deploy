@@ -14,8 +14,10 @@ const schema = joi.object().keys({
     args: joi.array().items(joi.string()),
     networks: joi.array().items(joi.string()),
     imagePort: joi.number(),
+    bind: joi.string().trim().ip({ cidr: 'forbidden' }),
   }),
   volumes: joi.object(),
+  noPort: joi.bool(),
 });
 
 function validate(config, utils) {
@@ -30,6 +32,14 @@ function validate(config, utils) {
     details,
     utils.serversExist(config.servers, config.app.servers),
   );
+
+  // Other servers' nginx instances need to reach the published port
+  if (config.app.noPort && config.proxy && config.proxy.loadBalancing) {
+    details.push({
+      message: 'cannot be used when proxy.loadBalancing is enabled',
+      path: 'noPort',
+    });
+  }
 
   return utils.addLocation(details, 'app');
 }
